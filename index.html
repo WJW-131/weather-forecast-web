@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>天气预报 · Open-Meteo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c1222;
+      --bg-card: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f0f4fc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dim: rgba(56, 189, 248, 0.15);
+      --radius: 16px;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "DM Sans", "Segoe UI", system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse 120% 80% at 50% -20%, rgba(56, 189, 248, 0.25), transparent),
+        radial-gradient(ellipse 80% 60% at 100% 50%, rgba(99, 102, 241, 0.12), transparent),
+        var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: clamp(1.5rem, 4vw, 3rem);
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 420px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0 0 0.35rem;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .search {
+      display: flex;
+      gap: 0.6rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .search input {
+      flex: 1;
+      min-width: 0;
+      padding: 0.85rem 1rem;
+      font: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search input::placeholder {
+      color: var(--muted);
+    }
+
+    .search input:focus {
+      border-color: rgba(56, 189, 248, 0.5);
+      box-shadow: 0 0 0 3px var(--accent-dim);
+    }
+
+    .search button {
+      padding: 0.85rem 1.25rem;
+      font: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #0c1222;
+      background: linear-gradient(135deg, #7dd3fc, #38bdf8);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.15s, filter 0.15s;
+    }
+
+    .search button:hover:not(:disabled) {
+      filter: brightness(1.05);
+    }
+
+    .search button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .search button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .card.empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+      padding: 2.5rem 1.5rem;
+    }
+
+    .location {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .location strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .main-temp {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin: 0.5rem 0 1.25rem;
+    }
+
+    .temp-value {
+      font-size: 3.25rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    .temp-value span.unit {
+      font-size: 1.5rem;
+      font-weight: 500;
+      color: var(--muted);
+      vertical-align: super;
+      margin-left: 0.15rem;
+    }
+
+    .weather-icon {
+      font-size: 3rem;
+      line-height: 1;
+      filter: drop-shadow(0 4px 12px rgba(56, 189, 248, 0.35));
+    }
+
+    .desc {
+      font-size: 1.1rem;
+      font-weight: 500;
+      margin-bottom: 1.25rem;
+      color: #e2e8f0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .stat {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+    }
+
+    .stat label {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .stat span {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .error {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fecaca;
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .loading {
+      text-align: center;
+      color: var(--muted);
+      padding: 2rem;
+      font-size: 0.95rem;
+    }
+
+    .loading::after {
+      content: "";
+      display: inline-block;
+      width: 1rem;
+      height: 1rem;
+      margin-left: 0.5rem;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    footer {
+      margin-top: 2rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      max-width: 420px;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>天气预报</h1>
+      <p>输入城市名，查看实时天气（数据来自 Open-Meteo）</p>
+    </header>
+
+    <form class="search" id="form" autocomplete="off">
+      <input
+        type="text"
+        id="city"
+        placeholder="例如：北京、Shanghai、Tokyo"
+        aria-label="城市名称"
+      />
+      <button type="submit" id="submit">查询</button>
+    </form>
+
+    <div id="error" class="error" hidden></div>
+    <div id="panel"></div>
+  </div>
+
+  <footer>
+    使用 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> 免费接口，无需 API 密钥。
+  </footer>
+
+  <script>
+    const GEO_URL = "https://geocoding-api.open-meteo.com/v1/search";
+    const WX_URL = "https://api.open-meteo.com/v1/forecast";
+
+    /**
+     * Open-Meteo 地理编码在 language=zh 且仅用中文检索时，常把大量同名村镇排在前面，
+     * 甚至漏掉大城市（如「北京」「长沙」的省会）。对常用中国城市改用英文地名检索，
+     * 仍配合 language=zh 显示中文行政区名。
+     */
+    /** 仅用中文检索更准确时的查询词（如「榆林」→「榆林市」） */
+    const CN_GEO_QUERY_OVERRIDE = {
+      榆林: "榆林市",
+    };
+
+    const CN_CITY_ZH_TO_EN = {
+      北京: "Beijing",
+      上海: "Shanghai",
+      天津: "Tianjin",
+      重庆: "Chongqing",
+      石家庄: "Shijiazhuang",
+      太原: "Taiyuan",
+      呼和浩特: "Hohhot",
+      沈阳: "Shenyang",
+      大连: "Dalian",
+      长春: "Changchun",
+      哈尔滨: "Harbin",
+      南京: "Nanjing",
+      苏州: "Suzhou",
+      无锡: "Wuxi",
+      常州: "Changzhou",
+      南通: "Nantong",
+      徐州: "Xuzhou",
+      扬州: "Yangzhou",
+      杭州: "Hangzhou",
+      宁波: "Ningbo",
+      温州: "Wenzhou",
+      嘉兴: "Jiaxing",
+      绍兴: "Shaoxing",
+      金华: "Jinhua",
+      台州: "Taizhou",
+      合肥: "Hefei",
+      福州: "Fuzhou",
+      厦门: "Xiamen",
+      泉州: "Quanzhou",
+      南昌: "Nanchang",
+      济南: "Jinan",
+      青岛: "Qingdao",
+      烟台: "Yantai",
+      潍坊: "Weifang",
+      威海: "Weihai",
+      郑州: "Zhengzhou",
+      洛阳: "Luoyang",
+      开封: "Kaifeng",
+      武汉: "Wuhan",
+      宜昌: "Yichang",
+      襄阳: "Xiangyang",
+      长沙: "Changsha",
+      株洲: "Zhuzhou",
+      湘潭: "Xiangtan",
+      衡阳: "Hengyang",
+      广州: "Guangzhou",
+      深圳: "Shenzhen",
+      珠海: "Zhuhai",
+      汕头: "Shantou",
+      佛山: "Foshan",
+      东莞: "Dongguan",
+      中山: "Zhongshan",
+      惠州: "Huizhou",
+      江门: "Jiangmen",
+      湛江: "Zhanjiang",
+      南宁: "Nanning",
+      桂林: "Guilin",
+      柳州: "Liuzhou",
+      海口: "Haikou",
+      三亚: "Sanya",
+      成都: "Chengdu",
+      绵阳: "Mianyang",
+      贵阳: "Guiyang",
+      遵义: "Zunyi",
+      昆明: "Kunming",
+      拉萨: "Lhasa",
+      咸阳: "Xianyang",
+      兰州: "Lanzhou",
+      天水: "Tianshui",
+      西宁: "Xining",
+      银川: "Yinchuan",
+      乌鲁木齐: "Urumqi",
+      喀什: "Kashgar",
+      唐山: "Tangshan",
+      保定: "Baoding",
+      邯郸: "Handan",
+      秦皇岛: "Qinhuangdao",
+      廊坊: "Langfang",
+      沧州: "Cangzhou",
+      邢台: "Xingtai",
+      张家口: "Zhangjiakou",
+      大同: "Datong",
+      包头: "Baotou",
+      鞍山: "Anshan",
+      吉林: "Jilin City",
+      齐齐哈尔: "Qiqihar",
+      大庆: "Daqing",
+      芜湖: "Wuhu",
+      赣州: "Ganzhou",
+      九江: "Jiujiang",
+      上饶: "Shangrao",
+      临沂: "Linyi",
+      济宁: "Jining",
+      淄博: "Zibo",
+      东营: "Dongying",
+      聊城: "Liaocheng",
+      德州: "Dezhou",
+      菏泽: "Heze",
+      南阳: "Nanyang",
+      新乡: "Xinxiang",
+      安阳: "Anyang",
+      许昌: "Xuchang",
+      株洲: "Zhuzhou",
+      常德: "Changde",
+      岳阳: "Yueyang",
+      邵阳: "Shaoyang",
+      益阳: "Yiyang",
+      郴州: "Chenzhou",
+      永州: "Yongzhou",
+      怀化: "Huaihua",
+      娄底: "Loudi",
+      梅州: "Meizhou",
+      茂名: "Maoming",
+      肇庆: "Zhaoqing",
+      清远: "Qingyuan",
+      韶关: "Shaoguan",
+      阳江: "Yangjiang",
+      潮州: "Chaozhou",
+      揭阳: "Jieyang",
+      北海: "Beihai",
+      防城港: "Fangchenggang",
+      钦州: "Qinzhou",
+      玉林: "Yulin",
+      泸州: "Luzhou",
+      宜宾: "Yibin",
+      南充: "Nanchong",
+      达州: "Dazhou",
+      乐山: "Leshan",
+      曲靖: "Qujing",
+      大理: "Dali",
+      丽江: "Lijiang",
+      西双版纳: "Jinghong",
+      延安: "Yan'an",
+      宝鸡: "Baoji",
+      汉中: "Hanzhong",
+      香港: "Hong Kong",
+      澳门: "Macau",
+      台北: "Taipei",
+      高雄: "Kaohsiung",
+      台中: "Taichung",
+      新北: "New Taipei",
+      桃园: "Taoyuan",
+      东京: "Tokyo",
+      大阪: "Osaka",
+      首尔: "Seoul",
+      新加坡: "Singapore",
+    };
+
+    function stripCityProvinceSuffix(name) {
+      return name
+        .replace(/特别行政区$/u, "")
+        .replace(/自治区$/u, "")
+        .replace(/自治州$/u, "")
+        .replace(/地区$/u, "")
+        .replace(/盟$/u, "")
+        .replace(/市$/u, "")
+        .replace(/省$/u, "")
+        .replace(/县$/u, "")
+        .trim();
+    }
+
+    /** 将用户输入解析为适合 Open-Meteo 的检索词（必要时改为英文地名） */
+    function resolveGeoSearchTerm(raw) {
+      const q = raw.trim();
+      if (!q) return q;
+      if (CN_GEO_QUERY_OVERRIDE[q]) return CN_GEO_QUERY_OVERRIDE[q];
+      if (CN_CITY_ZH_TO_EN[q]) return CN_CITY_ZH_TO_EN[q];
+      const stripped = stripCityProvinceSuffix(q);
+      if (stripped && stripped !== q && CN_CITY_ZH_TO_EN[stripped]) {
+        return CN_CITY_ZH_TO_EN[stripped];
+      }
+      const noShi = q.replace(/市$/u, "").trim();
+      if (noShi !== q && CN_CITY_ZH_TO_EN[noShi]) return CN_CITY_ZH_TO_EN[noShi];
+      return q;
+    }
+
+    /** GeoNames feature 等级：在同名结果中辅助排序 */
+    function adminTier(featureCode) {
+      const t = {
+        PPLC: 100,
+        PPLA: 92,
+        PPLA2: 84,
+        PPLA3: 76,
+        PPLA4: 68,
+        PPLA5: 60,
+        PPL: 40,
+        PPLL: 20,
+      };
+      return t[featureCode] ?? 0;
+    }
+
+    /** 在多条地理结果中选「主城市」：人口优先，其次行政等级 */
+    function pickBestPlace(results) {
+      if (!results || !results.length) return null;
+      return [...results].sort((a, b) => {
+        const pa = typeof a.population === "number" ? a.population : -1;
+        const pb = typeof b.population === "number" ? b.population : -1;
+        if (pb !== pa) return pb - pa;
+        return adminTier(b.feature_code) - adminTier(a.feature_code);
+      })[0];
+    }
+
+    /** WMO weather code → 中文简述 + emoji */
+    function interpretWeather(code, isDay) {
+      const day = isDay === 1;
+      const c = Number(code);
+      const table = [
+        [0, day ? "☀️" : "🌙", "晴朗"],
+        [1, day ? "🌤️" : "🌙", "大部晴朗"],
+        [2, "⛅", "多云"],
+        [3, "☁️", "阴天"],
+        [45, "🌫️", "雾"],
+        [48, "🌫️", "冻雾"],
+        [51, "🌦️", "小毛毛雨"],
+        [53, "🌦️", "毛毛雨"],
+        [55, "🌧️", "大毛毛雨"],
+        [56, "🌧️", "冻毛毛雨"],
+        [57, "🌧️", "强冻毛毛雨"],
+        [61, "🌧️", "小雨"],
+        [63, "🌧️", "中雨"],
+        [65, "🌧️", "大雨"],
+        [66, "🌧️", "冻雨"],
+        [67, "🌧️", "强冻雨"],
+        [71, "🌨️", "小雪"],
+        [73, "🌨️", "中雪"],
+        [75, "❄️", "大雪"],
+        [77, "❄️", "雪粒"],
+        [80, "🌦️", "小阵雨"],
+        [81, "🌧️", "阵雨"],
+        [82, "⛈️", "暴雨"],
+        [85, "🌨️", "小阵雪"],
+        [86, "❄️", "阵雪"],
+        [95, "⛈️", "雷暴"],
+        [96, "⛈️", "雷暴伴冰雹"],
+        [99, "⛈️", "强雷暴伴冰雹"],
+      ];
+      for (const [threshold, icon, text] of table) {
+        if (c === threshold) return { icon, text };
+      }
+      if (c > 80 && c < 85) return { icon: "🌧️", text: "阵雨" };
+      return { icon: "🌡️", text: "天气代码 " + c };
+    }
+
+    const panel = document.getElementById("panel");
+    const errorEl = document.getElementById("error");
+    const form = document.getElementById("form");
+    const cityInput = document.getElementById("city");
+    const submitBtn = document.getElementById("submit");
+
+    function showError(msg) {
+      errorEl.hidden = false;
+      errorEl.textContent = msg;
+    }
+
+    function clearError() {
+      errorEl.hidden = true;
+      errorEl.textContent = "";
+    }
+
+    function setLoading(loading) {
+      submitBtn.disabled = loading;
+      cityInput.disabled = loading;
+      if (loading) {
+        panel.innerHTML = '<div class="card loading">正在获取天气</div>';
+      }
+    }
+
+    async function geocode(userInput) {
+      const raw = userInput.trim();
+      const searchTerm = resolveGeoSearchTerm(raw);
+      const u = new URL(GEO_URL);
+      u.searchParams.set("name", searchTerm);
+      u.searchParams.set("count", "25");
+      u.searchParams.set("language", "zh");
+      u.searchParams.set("format", "json");
+      const res = await fetch(u.toString());
+      if (!res.ok) throw new Error("地理编码请求失败 (" + res.status + ")");
+      const data = await res.json();
+      if (!data.results || !data.results.length) {
+        throw new Error("未找到城市「" + raw + "」，请尝试英文名或其它拼写。");
+      }
+      const place = pickBestPlace(data.results);
+      if (!place) {
+        throw new Error("未找到城市「" + raw + "」。");
+      }
+      return place;
+    }
+
+    async function fetchWeather(lat, lon) {
+      const u = new URL(WX_URL);
+      u.searchParams.set("latitude", String(lat));
+      u.searchParams.set("longitude", String(lon));
+      u.searchParams.set(
+        "current",
+        "temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day,precipitation"
+      );
+      u.searchParams.set("timezone", "auto");
+      const res = await fetch(u.toString());
+      if (!res.ok) throw new Error("天气数据请求失败 (" + res.status + ")");
+      return res.json();
+    }
+
+    function render(place, wx) {
+      const cur = wx.current;
+      const { icon, text } = interpretWeather(cur.weather_code, cur.is_day);
+      const admin = [place.admin1, place.country].filter(Boolean).join(" · ");
+      const apparent =
+        cur.apparent_temperature != null
+          ? Math.round(cur.apparent_temperature) + "°C"
+          : "—";
+
+      panel.innerHTML = `
+        <div class="card">
+          <div class="location">
+            <strong>${escapeHtml(place.name)}</strong>
+            ${admin ? " · " + escapeHtml(admin) : ""}
+          </div>
+          <div class="main-temp">
+            <div>
+              <div class="temp-value">${Math.round(cur.temperature_2m)}<span class="unit">°C</span></div>
+            </div>
+            <div class="weather-icon" aria-hidden="true">${icon}</div>
+          </div>
+          <div class="desc">${text}</div>
+          <div class="grid">
+            <div class="stat">
+              <label>体感温度</label>
+              <span>${apparent}</span>
+            </div>
+            <div class="stat">
+              <label>相对湿度</label>
+              <span>${cur.relative_humidity_2m != null ? cur.relative_humidity_2m + "%" : "—"}</span>
+            </div>
+            <div class="stat">
+              <label>风速</label>
+              <span>${cur.wind_speed_10m != null ? cur.wind_speed_10m + " km/h" : "—"}</span>
+            </div>
+            <div class="stat">
+              <label>降水量</label>
+              <span>${cur.precipitation != null ? cur.precipitation + " mm" : "—"}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(s) {
+      const div = document.createElement("div");
+      div.textContent = s;
+      return div.innerHTML;
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = cityInput.value;
+      if (!name.trim()) {
+        showError("请输入城市名称。");
+        return;
+      }
+      clearError();
+      setLoading(true);
+      try {
+        const place = await geocode(name);
+        const wx = await fetchWeather(place.latitude, place.longitude);
+        render(place, wx);
+      } catch (err) {
+        panel.innerHTML =
+          '<div class="card empty">输入城市名并点击查询，即可查看当前天气。</div>';
+        showError(err.message || "发生未知错误。");
+      } finally {
+        submitBtn.disabled = false;
+        cityInput.disabled = false;
+      }
+    });
+
+    panel.innerHTML =
+      '<div class="card empty">输入城市名并点击查询，即可查看当前天气。</div>';
+  </script>
+</body>
+</html>
