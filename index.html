@@ -6,138 +6,180 @@
   <title>天气预报 · Open-Meteo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     :root {
-      --bg: #0c1222;
-      --bg-card: rgba(255, 255, 255, 0.06);
-      --border: rgba(255, 255, 255, 0.1);
-      --text: #f0f4fc;
-      --muted: #94a3b8;
+      --bg: #050505;
+      --bg-card: rgba(255, 255, 255, 0.03);
+      --bg-card-hover: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #ffffff;
+      --text-secondary: #a1a1aa;
       --accent: #38bdf8;
-      --accent-dim: rgba(56, 189, 248, 0.15);
-      --radius: 16px;
-      --shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+      --accent-glow: rgba(56, 189, 248, 0.4);
+      --radius: 24px;
+      --font-main: "Inter", "DM Sans", system-ui, sans-serif;
     }
 
     * {
       box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
     }
 
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: "DM Sans", "Segoe UI", system-ui, sans-serif;
+      font-family: var(--font-main);
       color: var(--text);
-      background:
-        radial-gradient(ellipse 120% 80% at 50% -20%, rgba(56, 189, 248, 0.25), transparent),
-        radial-gradient(ellipse 80% 60% at 100% 50%, rgba(99, 102, 241, 0.12), transparent),
-        var(--bg);
+      background: var(--bg);
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: clamp(1.5rem, 4vw, 3rem);
+      padding: clamp(1rem, 5vw, 4rem);
+      overflow-x: hidden;
+    }
+
+    /* Animated Background */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.15), transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(99, 102, 241, 0.15), transparent 40%),
+        radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.1), transparent 50%);
+      z-index: -1;
+      animation: pulse 10s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.1); }
     }
 
     .wrap {
       width: 100%;
-      max-width: 420px;
+      max-width: 480px;
+      animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     header {
       text-align: center;
-      margin-bottom: 2rem;
+      margin-bottom: 2.5rem;
     }
 
     header h1 {
-      font-size: 1.5rem;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      margin: 0 0 0.35rem;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      margin: 0 0 0.5rem;
+      background: linear-gradient(to bottom right, #fff, #a1a1aa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     header p {
       margin: 0;
-      font-size: 0.9rem;
-      color: var(--muted);
+      font-size: 0.95rem;
+      color: var(--text-secondary);
     }
 
     .search {
       display: flex;
-      gap: 0.6rem;
-      margin-bottom: 1.25rem;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+      position: relative;
     }
 
     .search input {
       flex: 1;
-      min-width: 0;
-      padding: 0.85rem 1rem;
-      font: inherit;
-      font-size: 0.95rem;
+      padding: 1rem 1.25rem;
+      font-size: 1rem;
       color: var(--text);
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 16px;
       outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    .search input::placeholder {
-      color: var(--muted);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      backdrop-filter: blur(10px);
     }
 
     .search input:focus {
-      border-color: rgba(56, 189, 248, 0.5);
-      box-shadow: 0 0 0 3px var(--accent-dim);
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.1);
     }
 
     .search button {
-      padding: 0.85rem 1.25rem;
-      font: inherit;
+      padding: 1rem 1.5rem;
       font-weight: 600;
-      font-size: 0.9rem;
-      color: #0c1222;
-      background: linear-gradient(135deg, #7dd3fc, #38bdf8);
+      color: #000;
+      background: #fff;
       border: none;
-      border-radius: 12px;
+      border-radius: 16px;
       cursor: pointer;
-      white-space: nowrap;
-      transition: transform 0.15s, filter 0.15s;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
     }
 
     .search button:hover:not(:disabled) {
-      filter: brightness(1.05);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(255, 255, 255, 0.2);
     }
 
     .search button:active:not(:disabled) {
-      transform: scale(0.98);
-    }
-
-    .search button:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
+      transform: translateY(0);
     }
 
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 1.5rem;
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(12px);
+      padding: 2rem;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
     }
 
     .card.empty {
       text-align: center;
-      color: var(--muted);
-      font-size: 0.95rem;
-      padding: 2.5rem 1.5rem;
+      color: var(--text-secondary);
+      padding: 4rem 2rem;
     }
 
     .location {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+    }
+
+    .location i {
+      color: var(--accent);
     }
 
     .location strong {
@@ -145,96 +187,166 @@
       font-weight: 600;
     }
 
-    .main-temp {
+    .main-weather {
       display: flex;
-      align-items: flex-start;
       justify-content: space-between;
-      gap: 1rem;
-      margin: 0.5rem 0 1.25rem;
+      align-items: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .temp-container {
+      display: flex;
+      flex-direction: column;
     }
 
     .temp-value {
-      font-size: 3.25rem;
-      font-weight: 700;
-      letter-spacing: -0.04em;
+      font-size: 4.5rem;
+      font-weight: 800;
+      letter-spacing: -0.05em;
       line-height: 1;
+      margin-bottom: 0.5rem;
     }
 
-    .temp-value span.unit {
-      font-size: 1.5rem;
-      font-weight: 500;
-      color: var(--muted);
+    .temp-value .unit {
+      font-size: 2rem;
+      font-weight: 400;
+      color: var(--text-secondary);
       vertical-align: super;
-      margin-left: 0.15rem;
+      margin-left: 0.25rem;
     }
 
-    .weather-icon {
-      font-size: 3rem;
-      line-height: 1;
-      filter: drop-shadow(0 4px 12px rgba(56, 189, 248, 0.35));
-    }
-
-    .desc {
-      font-size: 1.1rem;
+    .weather-desc {
+      font-size: 1.25rem;
       font-weight: 500;
-      margin-bottom: 1.25rem;
-      color: #e2e8f0;
+      color: var(--text);
     }
 
-    .grid {
+    .weather-icon-large {
+      color: var(--accent);
+      filter: drop-shadow(0 0 15px var(--accent-glow));
+    }
+
+    .stats-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.75rem;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
     }
 
-    .stat {
-      background: rgba(0, 0, 0, 0.2);
-      border-radius: 12px;
-      padding: 0.85rem 1rem;
+    .stat-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      transition: background 0.2s ease;
     }
 
-    .stat label {
-      display: block;
-      font-size: 0.72rem;
+    .stat-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .stat-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      margin-bottom: 0.35rem;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
     }
 
-    .stat span {
+    .stat-header i {
+      font-size: 0.9rem;
+    }
+
+    .stat-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    /* Forecast Styles */
+    .forecast-title {
       font-size: 1rem;
       font-weight: 600;
+      margin: 2.5rem 0 1rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .forecast-list {
+      display: flex;
+      gap: 0.75rem;
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+      scrollbar-width: none; /* Firefox */
+    }
+
+    .forecast-list::-webkit-scrollbar {
+      display: none; /* Chrome/Safari */
+    }
+
+    .forecast-item {
+      flex: 0 0 100px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1rem 0.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      transition: all 0.2s ease;
+    }
+
+    .forecast-item:hover {
+      background: var(--bg-card-hover);
+      transform: translateY(-4px);
+    }
+
+    .forecast-day {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .forecast-temp {
+      font-size: 1rem;
+      font-weight: 700;
     }
 
     .error {
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      color: #fecaca;
-      border-radius: 12px;
-      padding: 0.85rem 1rem;
+      background: rgba(248, 113, 113, 0.1);
+      border: 1px solid rgba(248, 113, 113, 0.2);
+      color: #f87171;
+      border-radius: 16px;
+      padding: 1rem;
       font-size: 0.9rem;
-      margin-bottom: 1rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      animation: shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
     }
 
-    .loading {
-      text-align: center;
-      color: var(--muted);
-      padding: 2rem;
-      font-size: 0.95rem;
+    @keyframes shake {
+      10%, 90% { transform: translate3d(-1px, 0, 0); }
+      20%, 80% { transform: translate3d(2px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+      40%, 60% { transform: translate3d(4px, 0, 0); }
     }
 
-    .loading::after {
-      content: "";
-      display: inline-block;
-      width: 1rem;
-      height: 1rem;
-      margin-left: 0.5rem;
-      border: 2px solid var(--border);
-      border-top-color: var(--accent);
+    .loading-spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid rgba(255, 255, 255, 0.1);
+      border-top-color: #fff;
       border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-      vertical-align: middle;
+      animation: spin 1s linear infinite;
     }
 
     @keyframes spin {
@@ -242,16 +354,17 @@
     }
 
     footer {
-      margin-top: 2rem;
+      margin-top: 3rem;
       text-align: center;
-      font-size: 0.75rem;
-      color: var(--muted);
-      max-width: 420px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      opacity: 0.6;
     }
 
     footer a {
-      color: var(--accent);
+      color: var(--text);
       text-decoration: none;
+      font-weight: 500;
     }
 
     footer a:hover {
@@ -263,17 +376,20 @@
   <div class="wrap">
     <header>
       <h1>天气预报</h1>
-      <p>输入城市名，查看实时天气（数据来自 Open-Meteo）</p>
+      <p>探索全球城市实时天气与预报</p>
     </header>
 
     <form class="search" id="form" autocomplete="off">
       <input
         type="text"
         id="city"
-        placeholder="例如：北京、Shanghai、Tokyo"
+        placeholder="搜索城市..."
         aria-label="城市名称"
       />
-      <button type="submit" id="submit">查询</button>
+      <button type="submit" id="submit">
+        <i data-lucide="search" style="width: 18px; height: 18px;"></i>
+        <span>查询</span>
+      </button>
     </form>
 
     <div id="error" class="error" hidden></div>
@@ -281,12 +397,15 @@
   </div>
 
   <footer>
-    使用 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> 免费接口，无需 API 密钥。
+    数据源自 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>
   </footer>
 
   <script>
     const GEO_URL = "https://geocoding-api.open-meteo.com/v1/search";
     const WX_URL = "https://api.open-meteo.com/v1/forecast";
+
+    // Initialize Lucide
+    lucide.createIcons();
 
     /**
      * Open-Meteo 地理编码在 language=zh 且仅用中文检索时，常把大量同名村镇排在前面，
@@ -501,45 +620,44 @@
       })[0];
     }
 
-    /** WMO weather code → 中文简述 + emoji */
+    /** WMO weather code → 中文简述 + Lucide icon */
     function interpretWeather(code, isDay) {
       const day = isDay === 1;
       const c = Number(code);
       const table = [
-        [0, day ? "☀️" : "🌙", "晴朗"],
-        [1, day ? "🌤️" : "🌙", "大部晴朗"],
-        [2, "⛅", "多云"],
-        [3, "☁️", "阴天"],
-        [45, "🌫️", "雾"],
-        [48, "🌫️", "冻雾"],
-        [51, "🌦️", "小毛毛雨"],
-        [53, "🌦️", "毛毛雨"],
-        [55, "🌧️", "大毛毛雨"],
-        [56, "🌧️", "冻毛毛雨"],
-        [57, "🌧️", "强冻毛毛雨"],
-        [61, "🌧️", "小雨"],
-        [63, "🌧️", "中雨"],
-        [65, "🌧️", "大雨"],
-        [66, "🌧️", "冻雨"],
-        [67, "🌧️", "强冻雨"],
-        [71, "🌨️", "小雪"],
-        [73, "🌨️", "中雪"],
-        [75, "❄️", "大雪"],
-        [77, "❄️", "雪粒"],
-        [80, "🌦️", "小阵雨"],
-        [81, "🌧️", "阵雨"],
-        [82, "⛈️", "暴雨"],
-        [85, "🌨️", "小阵雪"],
-        [86, "❄️", "阵雪"],
-        [95, "⛈️", "雷暴"],
-        [96, "⛈️", "雷暴伴冰雹"],
-        [99, "⛈️", "强雷暴伴冰雹"],
+        [0, day ? "sun" : "moon", "晴朗"],
+        [1, day ? "cloud-sun" : "moon", "大部晴朗"],
+        [2, "cloud-sun", "多云"],
+        [3, "cloud", "阴天"],
+        [45, "cloud-fog", "雾"],
+        [48, "cloud-fog", "冻雾"],
+        [51, "cloud-drizzle", "小毛毛雨"],
+        [53, "cloud-drizzle", "毛毛雨"],
+        [55, "cloud-drizzle", "大毛毛雨"],
+        [56, "cloud-hail", "冻毛毛雨"],
+        [57, "cloud-hail", "强冻毛毛雨"],
+        [61, "cloud-rain", "小雨"],
+        [63, "cloud-rain", "中雨"],
+        [65, "cloud-rain", "大雨"],
+        [66, "cloud-rain-wind", "冻雨"],
+        [67, "cloud-rain-wind", "强冻雨"],
+        [71, "cloud-snow", "小雪"],
+        [73, "cloud-snow", "中雪"],
+        [75, "snowflake", "大雪"],
+        [77, "snowflake", "雪粒"],
+        [80, "cloud-rain", "小阵雨"],
+        [81, "cloud-rain", "阵雨"],
+        [82, "cloud-lightning", "暴雨"],
+        [85, "cloud-snow", "小阵雪"],
+        [86, "snowflake", "阵雪"],
+        [95, "cloud-lightning", "雷暴"],
+        [96, "cloud-lightning", "雷暴伴冰雹"],
+        [99, "cloud-lightning", "强雷暴伴冰雹"],
       ];
       for (const [threshold, icon, text] of table) {
         if (c === threshold) return { icon, text };
       }
-      if (c > 80 && c < 85) return { icon: "🌧️", text: "阵雨" };
-      return { icon: "🌡️", text: "天气代码 " + c };
+      return { icon: "thermometer", text: "天气 " + c };
     }
 
     const panel = document.getElementById("panel");
@@ -550,7 +668,8 @@
 
     function showError(msg) {
       errorEl.hidden = false;
-      errorEl.textContent = msg;
+      errorEl.innerHTML = `<i data-lucide="alert-circle" style="width: 18px; height: 18px;"></i><span>${msg}</span>`;
+      lucide.createIcons({ attrs: { "stroke-width": 2 }, nameAttr: "data-lucide", scope: errorEl });
     }
 
     function clearError() {
@@ -562,7 +681,12 @@
       submitBtn.disabled = loading;
       cityInput.disabled = loading;
       if (loading) {
-        panel.innerHTML = '<div class="card loading">正在获取天气</div>';
+        panel.innerHTML = `
+          <div class="card" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 4rem;">
+            <div class="loading-spinner"></div>
+            <div style="color: var(--text-secondary); font-size: 0.95rem;">正在获取天气数据...</div>
+          </div>
+        `;
       }
     }
 
@@ -575,74 +699,108 @@
       u.searchParams.set("language", "zh");
       u.searchParams.set("format", "json");
       const res = await fetch(u.toString());
-      if (!res.ok) throw new Error("地理编码请求失败 (" + res.status + ")");
+      if (!res.ok) throw new Error("地理编码请求失败");
       const data = await res.json();
       if (!data.results || !data.results.length) {
-        throw new Error("未找到城市「" + raw + "」，请尝试英文名或其它拼写。");
+        throw new Error("未找到城市「" + raw + "」");
       }
-      const place = pickBestPlace(data.results);
-      if (!place) {
-        throw new Error("未找到城市「" + raw + "」。");
-      }
-      return place;
+      return pickBestPlace(data.results);
     }
 
     async function fetchWeather(lat, lon) {
       const u = new URL(WX_URL);
       u.searchParams.set("latitude", String(lat));
       u.searchParams.set("longitude", String(lon));
-      u.searchParams.set(
-        "current",
-        "temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day,precipitation"
-      );
+      u.searchParams.set("current", "temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day,precipitation");
+      u.searchParams.set("daily", "weather_code,temperature_2m_max,temperature_2m_min");
       u.searchParams.set("timezone", "auto");
       const res = await fetch(u.toString());
-      if (!res.ok) throw new Error("天气数据请求失败 (" + res.status + ")");
+      if (!res.ok) throw new Error("天气数据请求失败");
       return res.json();
+    }
+
+    function getDayName(dateStr) {
+      const date = new Date(dateStr);
+      const today = new Date();
+      if (date.toDateString() === today.toDateString()) return "今天";
+      return new Intl.DateTimeFormat("zh-CN", { weekday: "short" }).format(date);
     }
 
     function render(place, wx) {
       const cur = wx.current;
+      const daily = wx.daily;
       const { icon, text } = interpretWeather(cur.weather_code, cur.is_day);
       const admin = [place.admin1, place.country].filter(Boolean).join(" · ");
-      const apparent =
-        cur.apparent_temperature != null
-          ? Math.round(cur.apparent_temperature) + "°C"
-          : "—";
+
+      let forecastHtml = "";
+      for (let i = 0; i < daily.time.length; i++) {
+        const { icon: dIcon } = interpretWeather(daily.weather_code[i], 1);
+        forecastHtml += `
+          <div class="forecast-item">
+            <span class="forecast-day">${getDayName(daily.time[i])}</span>
+            <i data-lucide="${dIcon}" style="width: 24px; height: 24px; color: var(--accent);"></i>
+            <span class="forecast-temp">${Math.round(daily.temperature_2m_max[i])}° / ${Math.round(daily.temperature_2m_min[i])}°</span>
+          </div>
+        `;
+      }
 
       panel.innerHTML = `
         <div class="card">
           <div class="location">
+            <i data-lucide="map-pin" style="width: 14px; height: 14px;"></i>
             <strong>${escapeHtml(place.name)}</strong>
             ${admin ? " · " + escapeHtml(admin) : ""}
           </div>
-          <div class="main-temp">
-            <div>
+          <div class="main-weather">
+            <div class="temp-container">
               <div class="temp-value">${Math.round(cur.temperature_2m)}<span class="unit">°C</span></div>
+              <div class="weather-desc">${text}</div>
             </div>
-            <div class="weather-icon" aria-hidden="true">${icon}</div>
+            <i data-lucide="${icon}" class="weather-icon-large" style="width: 80px; height: 80px;"></i>
           </div>
-          <div class="desc">${text}</div>
-          <div class="grid">
-            <div class="stat">
-              <label>体感温度</label>
-              <span>${apparent}</span>
+          
+          <div class="stats-grid">
+            <div class="stat-item">
+              <div class="stat-header">
+                <i data-lucide="thermometer"></i>
+                <span>体感</span>
+              </div>
+              <div class="stat-value">${cur.apparent_temperature != null ? Math.round(cur.apparent_temperature) + "°C" : "—"}</div>
             </div>
-            <div class="stat">
-              <label>相对湿度</label>
-              <span>${cur.relative_humidity_2m != null ? cur.relative_humidity_2m + "%" : "—"}</span>
+            <div class="stat-item">
+              <div class="stat-header">
+                <i data-lucide="droplets"></i>
+                <span>湿度</span>
+              </div>
+              <div class="stat-value">${cur.relative_humidity_2m != null ? cur.relative_humidity_2m + "%" : "—"}</div>
             </div>
-            <div class="stat">
-              <label>风速</label>
-              <span>${cur.wind_speed_10m != null ? cur.wind_speed_10m + " km/h" : "—"}</span>
+            <div class="stat-item">
+              <div class="stat-header">
+                <i data-lucide="wind"></i>
+                <span>风速</span>
+              </div>
+              <div class="stat-value">${cur.wind_speed_10m != null ? cur.wind_speed_10m + " km/h" : "—"}</div>
             </div>
-            <div class="stat">
-              <label>降水量</label>
-              <span>${cur.precipitation != null ? cur.precipitation + " mm" : "—"}</span>
+            <div class="stat-item">
+              <div class="stat-header">
+                <i data-lucide="cloud-rain"></i>
+                <span>降水</span>
+              </div>
+              <div class="stat-value">${cur.precipitation != null ? cur.precipitation + " mm" : "—"}</div>
             </div>
+          </div>
+
+          <div class="forecast-title">
+            <i data-lucide="calendar-days" style="width: 18px; height: 18px;"></i>
+            <span>未来 7 天预报</span>
+          </div>
+          <div class="forecast-list">
+            ${forecastHtml}
           </div>
         </div>
       `;
+      
+      lucide.createIcons();
     }
 
     function escapeHtml(s) {
@@ -655,7 +813,7 @@
       e.preventDefault();
       const name = cityInput.value;
       if (!name.trim()) {
-        showError("请输入城市名称。");
+        showError("请输入城市名称");
         return;
       }
       clearError();
@@ -665,17 +823,27 @@
         const wx = await fetchWeather(place.latitude, place.longitude);
         render(place, wx);
       } catch (err) {
-        panel.innerHTML =
-          '<div class="card empty">输入城市名并点击查询，即可查看当前天气。</div>';
-        showError(err.message || "发生未知错误。");
+        panel.innerHTML = `
+          <div class="card empty">
+            <i data-lucide="search" style="width: 48px; height: 48px; margin-bottom: 1rem; opacity: 0.2;"></i>
+            <p>输入城市名并点击查询，即可查看实时天气与预报。</p>
+          </div>
+        `;
+        lucide.createIcons();
+        showError(err.message || "发生未知错误");
       } finally {
         submitBtn.disabled = false;
         cityInput.disabled = false;
       }
     });
 
-    panel.innerHTML =
-      '<div class="card empty">输入城市名并点击查询，即可查看当前天气。</div>';
+    panel.innerHTML = `
+      <div class="card empty">
+        <i data-lucide="search" style="width: 48px; height: 48px; margin-bottom: 1rem; opacity: 0.2;"></i>
+        <p>输入城市名并点击查询，即可查看实时天气与预报。</p>
+      </div>
+    `;
+    lucide.createIcons();
   </script>
 </body>
 </html>
