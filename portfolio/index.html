@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WJW-131 | 个人作品集</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: '#0a0a0a',
+                        card: '#1a1a1a',
+                        accent: '#3b82f6',
+                    },
+                    animation: {
+                        'gradient-x': 'gradient-x 15s ease infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'typing': 'typing 3.5s steps(40, end), blink-caret .75s step-end infinite',
+                    },
+                    keyframes: {
+                        'gradient-x': {
+                            '0%, 100%': {
+                                'background-size': '200% 200%',
+                                'background-position': 'left center'
+                            },
+                            '50%': {
+                                'background-size': '200% 200%',
+                                'background-position': 'right center'
+                            }
+                        },
+                        'float': {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        'typing': {
+                            from: { width: '0' },
+                            to: { width: '100%' }
+                        },
+                        'blink-caret': {
+                            'from, to': { 'border-color': 'transparent' },
+                            '50%': { 'border-color': '#3b82f6' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0a0a0a;
+            color: #f3f4f6;
+        }
+        .glass {
+            background: rgba(26, 26, 26, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .hero-gradient {
+            background: linear-gradient(-45deg, #1e1b4b, #312e81, #1e3a8a, #1e40af);
+            background-size: 400% 400%;
+            animation: gradient-x 15s ease infinite;
+        }
+        .card-hover {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .card-hover:hover {
+            transform: translateY(-16px);
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 20px 40px -15px rgba(59, 130, 246, 0.4);
+        }
+        .typewriter {
+            overflow: hidden;
+            white-space: nowrap;
+            border-right: 3px solid #3b82f6;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body class="selection:bg-blue-500/30">
+
+    <!-- 顶部导航 -->
+    <nav class="fixed top-0 w-full z-50 glass">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="text-xl font-bold tracking-tighter hover:text-blue-400 transition-colors">WJW-131</a>
+            <div class="hidden md:flex space-x-8 text-sm font-medium">
+                <a href="#about" class="hover:text-blue-400 transition-colors">关于我</a>
+                <a href="#projects" class="hover:text-blue-400 transition-colors">项目</a>
+                <a href="#contact" class="hover:text-blue-400 transition-colors">联系</a>
+            </div>
+            <!-- Mobile Menu Button (Simplified) -->
+            <button class="md:hidden p-2">
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- 首屏 (Hero Section) -->
+    <section class="relative min-h-screen flex items-center justify-center overflow-hidden hero-gradient">
+        <div class="absolute inset-0 opacity-30">
+            <div class="absolute top-1/4 left-1/4 w-64 h-64 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl animate-float"></div>
+            <div class="absolute bottom-1/4 right-1/4 w-64 h-64 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl animate-float" style="animation-delay: 2s"></div>
+        </div>
+        
+        <div class="relative z-10 text-center px-6">
+            <h1 class="text-5xl md:text-7xl font-bold mb-6 tracking-tight">
+                你好，我是 <span class="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400">WJW-131</span>
+            </h1>
+            <div class="h-12 md:h-16 mb-10">
+                <p class="typewriter text-xl md:text-2xl text-gray-300 font-light animate-typing">
+                    AI + Vibe Coding 学习者
+                </p>
+            </div>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="#projects" class="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-full font-semibold transition-all hover:scale-105">
+                    查看作品
+                </a>
+                <a href="#contact" class="px-8 py-3 bg-white/10 hover:bg-white/20 border border-white/10 rounded-full font-semibold transition-all">
+                    与我联系
+                </a>
+            </div>
+        </div>
+        
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce">
+            <i data-lucide="chevron-down" class="text-gray-500"></i>
+        </div>
+    </section>
+
+    <!-- 关于我 -->
+    <section id="about" class="py-24 px-6 max-w-4xl mx-auto">
+        <h2 class="text-3xl font-bold mb-12 flex items-center gap-3">
+            <span class="w-8 h-1 bg-blue-500 rounded-full"></span>
+            关于我
+        </h2>
+        <p class="text-lg text-gray-400 leading-relaxed">
+            我是一名对 AI 和现代开发流程充满热情的学习者。擅长利用 AI 工具辅助编程，追求高效且具有“Vibe”的代码创作体验。目前专注于全栈开发和 AI 应用的结合。
+        </p>
+    </section>
+
+    <!-- 项目展示区 -->
+    <section id="projects" class="py-24 px-6 bg-black/50">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-3xl font-bold mb-16 text-center">精选项目</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- 项目 1: 天气预报工具 -->
+                <div class="glass overflow-hidden rounded-3xl card-hover group">
+                    <div class="aspect-video w-full bg-blue-900/20 relative overflow-hidden border-b border-white/5">
+                        <img src="https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?w=800&q=80" alt="Weather Tool" class="w-full h-full object-cover opacity-60 group-hover:scale-110 group-hover:opacity-80 transition-all duration-500">
+                        <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/40">
+                            <i data-lucide="eye" class="text-white w-10 h-10"></i>
+                        </div>
+                    </div>
+                    <div class="p-8">
+                        <div class="mb-6 p-3 bg-blue-500/10 rounded-xl w-fit group-hover:bg-blue-500/20 transition-colors">
+                            <i data-lucide="cloud-sun" class="text-blue-400"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">天气预报工具</h3>
+                        <p class="text-gray-400 text-sm mb-6 leading-relaxed">
+                            基于 Open-Meteo API 的 modern 天气应用，支持城市搜索和未来天气趋势。
+                        </p>
+                        <a href="https://WJW-131.github.io/weather-forecast-web/" target="_blank" class="inline-flex items-center gap-2 text-blue-400 text-sm font-semibold hover:gap-3 transition-all">
+                            访问项目 <i data-lucide="external-link" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 项目 2: AI 聊天助手 -->
+                <div class="glass overflow-hidden rounded-3xl card-hover group">
+                    <div class="aspect-video w-full bg-purple-900/20 relative overflow-hidden border-b border-white/5">
+                        <img src="https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&q=80" alt="AI Assistant" class="w-full h-full object-cover opacity-60 group-hover:scale-110 group-hover:opacity-80 transition-all duration-500">
+                        <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/40">
+                            <i data-lucide="bot" class="text-white w-10 h-10"></i>
+                        </div>
+                    </div>
+                    <div class="p-8">
+                        <div class="mb-6 p-3 bg-purple-500/10 rounded-xl w-fit group-hover:bg-purple-500/20 transition-colors">
+                            <i data-lucide="message-square" class="text-purple-400"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">AI 聊天助手</h3>
+                        <p class="text-gray-400 text-sm mb-6 leading-relaxed">
+                            基于大模型开发的智能聊天机器人，支持多轮对话和代码高亮。
+                        </p>
+                        <span class="inline-flex items-center gap-2 text-gray-500 text-sm font-semibold">
+                            本地项目 <i data-lucide="lock" class="w-4 h-4"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 项目 3: 待办清单 -->
+                <div class="glass overflow-hidden rounded-3xl card-hover group">
+                    <div class="aspect-video w-full bg-emerald-900/20 relative overflow-hidden border-b border-white/5">
+                        <img src="https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?w=800&q=80" alt="Todo List" class="w-full h-full object-cover opacity-60 group-hover:scale-110 group-hover:opacity-80 transition-all duration-500">
+                        <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/40">
+                            <i data-lucide="list-todo" class="text-white w-10 h-10"></i>
+                        </div>
+                    </div>
+                    <div class="p-8">
+                        <div class="mb-6 p-3 bg-emerald-500/10 rounded-xl w-fit group-hover:bg-emerald-500/20 transition-colors">
+                            <i data-lucide="check-circle" class="text-emerald-400"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">待办清单</h3>
+                        <p class="text-gray-400 text-sm mb-6 leading-relaxed">
+                            极简主义风格的任务管理工具，支持拖拽排序和分类统计。
+                        </p>
+                        <span class="inline-flex items-center gap-2 text-gray-500 text-sm font-semibold">
+                            本地项目 <i data-lucide="lock" class="w-4 h-4"></i>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 技能标签 -->
+    <section class="py-24 px-6 max-w-4xl mx-auto">
+        <h2 class="text-3xl font-bold mb-12 flex items-center gap-3">
+            <span class="w-8 h-1 bg-blue-500 rounded-full"></span>
+            技能储备
+        </h2>
+        <div class="flex flex-wrap gap-4">
+            <span class="px-5 py-2 bg-white/5 border border-white/10 rounded-full text-sm font-medium hover:bg-white/10 transition-colors cursor-default">HTML/CSS</span>
+            <span class="px-5 py-2 bg-white/5 border border-white/10 rounded-full text-sm font-medium hover:bg-white/10 transition-colors cursor-default">Python</span>
+            <span class="px-5 py-2 bg-white/5 border border-white/10 rounded-full text-sm font-medium hover:bg-white/10 transition-colors cursor-default">Flask</span>
+            <span class="px-5 py-2 bg-white/5 border border-white/10 rounded-full text-sm font-medium hover:bg-white/10 transition-colors cursor-default">Git</span>
+            <span class="px-5 py-2 bg-white/5 border border-white/10 rounded-full text-sm font-medium hover:bg-white/10 transition-colors cursor-default">AI API</span>
+            <span class="px-5 py-2 bg-white/5 border border-white/10 rounded-full text-sm font-medium hover:bg-white/10 transition-colors cursor-default">Vibe Coding</span>
+        </div>
+    </section>
+
+    <!-- 联系方式 (简化版) -->
+    <section id="contact" class="py-24 px-6 bg-blue-600/5">
+        <div class="max-w-4xl mx-auto text-center">
+            <h2 class="text-3xl font-bold mb-8">开始合作？</h2>
+            <p class="text-gray-400 mb-12">如果你对我感兴趣，或者有任何合作意向，欢迎通过 GitHub 关注我。</p>
+            <a href="https://github.com/WJW-131" target="_blank" class="inline-flex items-center gap-3 px-10 py-4 bg-white text-black rounded-full font-bold hover:scale-105 transition-all">
+                <i data-lucide="github"></i> GitHub 个人主页
+            </a>
+        </div>
+    </section>
+
+    <!-- 底部 -->
+    <footer class="py-12 border-t border-white/5 text-center text-gray-500 text-sm">
+        <p>&copy; 2024 WJW-131. Built with Tailwind CSS & <span class="text-red-500">♥</span></p>
+    </footer>
+
+    <!-- Initialize Lucide Icons -->
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
